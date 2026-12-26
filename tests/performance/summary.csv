@@ -1,0 +1,4 @@
+users,requests,average_ms,p95_ms,max_ms,requests_per_second,errors,error_percent
+1,35,25.34,49,338,3.62,0,0.0
+5,175,24.41,50,108,15.86,0,0.0
+10,350,20.64,41,55,31.21,0,0.0
