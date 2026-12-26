@@ -15,7 +15,8 @@ jobs:
       - name: Build and migrate
         run: docker compose up -d --build --wait --wait-timeout 120
       - name: Run tests
-        run: docker compose exec -T web python -m pytest -q -p no:cacheprovider tests/test_gridwatch.py
+        run: docker compose exec -T web python -m pytest -q -p no:cacheprovider tests/test_gridwatch.py tests/test_security.py
       - name: Remove runner containers
         if: always()
         run: docker compose down
+
