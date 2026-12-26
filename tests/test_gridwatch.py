@@ -62,3 +62,34 @@ def test_future_period():
     now = datetime.now(timezone.utc)
     with pytest.raises(ValueError, match="future"):
         calculate_bill(None, now, now + timedelta(hours=1))
+
+
+def test_health_ready(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.get_json()["database"] == "connected"
+
+
+def test_health_failure(client, monkeypatch):
+    monkeypatch.setattr("app.monitoring.database_ready", lambda db: False)
+    assert client.get("/health").status_code == 503
+
+
+def test_monitor_dashboard(client):
+    assert client.get("/reports").status_code == 200
+    page = client.get("/monitoring")
+    assert page.status_code == 200
+    assert b"/reports" in page.data
+    assert b"Connected" in page.data
+
+
+def test_monitor_error_privacy(client):
+    from pathlib import Path
+    assert client.get("/hidden-sample-path?q=hidden-sample-query").status_code == 404
+    page = client.get("/monitoring")
+    handler = client.application.extensions["gridwatch_monitor"].handlers[0]
+    log = Path(handler.baseFilename).read_text(encoding="utf-8")
+    assert "status=404" in log and "duration_ms=" in log
+    assert b"404" in page.data
+    for value in ("hidden-sample-path", "hidden-sample-query"):
+        assert value not in log and value.encode() not in page.data

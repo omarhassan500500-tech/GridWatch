@@ -1,4 +1,4 @@
-﻿from flask import Flask, render_template
+from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import text
@@ -81,6 +81,8 @@ def create_app():
     from app.routes.ai_assistant import ai_bp
     app.register_blueprint(ai_bp)
 
+    from app.monitoring import init_monitoring
+    init_monitoring(app, db)
     return app
 
 from app import models

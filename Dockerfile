@@ -7,6 +7,7 @@ COPY docker_config.py config.py
 COPY app/ app/
 COPY migrations/ migrations/
 COPY tests/test_gridwatch.py tests/test_gridwatch.py
+RUN mkdir -p /srv/gridwatch/logs && chown 10001:10001 /srv/gridwatch/logs
 USER 10001
 EXPOSE 5000
 CMD ["python","-m","flask","--app","app","run","--host=0.0.0.0"]

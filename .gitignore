@@ -33,3 +33,5 @@ __pycache__/
 *.bak
 ai_setup.txt
 .pytest_cache/
+/logs/
+/GridWatch_Step24.py
