@@ -5,12 +5,17 @@ attrs==26.1.0
 blinker==1.9.0
 certifi==2026.11.20
 cffi==2.1.1
+charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
+cryptography==51.0.1
+distro==1.9.0
 Flask==3.1.3
 Flask-Login==0.6.3
 Flask-Migrate==4.1.0
 Flask-SQLAlchemy==3.1.1
+google-auth==2.63.7
+google-genai==3.12.0
 h11==0.16.0
 httpcore2==2.18.2
 httpx2==2.18.2
@@ -28,6 +33,8 @@ pluggy==1.7.0
 psycopg==3.3.11
 psycopg-binary==3.3.11
 psycopg2-binary==2.9.13
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
 pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
@@ -35,10 +42,12 @@ Pygments==2.21.1
 PySocks==1.7.1
 pytest==9.2.0
 python-dotenv==1.2.4
+requests==2.34.2
 selenium==4.55.0
 sniffio==1.3.1
 sortedcontainers==2.4.0
 SQLAlchemy==2.1.10
+tenacity==9.1.4
 trio==0.35.0
 trio-websocket==0.12.2
 truststore==0.10.5
@@ -47,5 +56,6 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.1
 websocket-client==1.9.2
+websockets==17.4
 Werkzeug==3.1.9
 wsproto==1.3.2
