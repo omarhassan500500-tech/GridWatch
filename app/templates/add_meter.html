@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Meter - GridWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>&#9889; GridWatch</h2>
+        <p>Smart Energy System</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/households">Households</a>
+            <a href="/meters" class="active">Meters</a>
+            <a href="/readings">Readings</a>
+            <span>Tariffs</span>
+            <span>Bills</span>
+            <span>AI Assistant</span>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Add Meter</h1>
+                <p>Register a new electricity meter</p>
+            </div>
+
+            <a href="/meters" class="clear-btn">Back</a>
+        </header>
+
+        <section class="form-box">
+
+            <h3>Meter Information</h3>
+
+            {% if error %}
+                <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="form-group">
+
+                    <label for="customer">Customer *</label>
+
+                    <select id="customer" name="household_id" required>
+
+                        <option value="">Select Customer</option>
+
+                        {% for customer in customers %}
+
+                        <option value="{{ customer.household_id }}"
+                            {% if request.form.get('household_id') == customer.household_id|string %}selected{% endif %}>
+
+                            {{ customer.contact_name }} -
+                            {{ customer.address }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="tariff">Tariff Plan *</label>
+
+                    <select id="tariff" name="tariff_id" required>
+
+                        <option value="">Select Tariff Plan</option>
+
+                        {% for tariff in tariffs %}
+
+                        <option value="{{ tariff.tariff_id }}"
+                            {% if request.form.get('tariff_id') == tariff.tariff_id|string %}selected{% endif %}>
+
+                            {{ tariff.plan_name }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="serial">Serial Number *</label>
+
+                    <input type="text"
+                           id="serial"
+                           name="serial_number"
+                           placeholder="Example: M-006"
+                           value="{{ request.form.get('serial_number', '') }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="installed">Installation Date *</label>
+
+                    <input type="date"
+                           id="installed"
+                           name="installed_on"
+                           value="{{ request.form.get('installed_on', '') }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="status">Meter Status *</label>
+
+                    <select id="status" name="status" required>
+
+                        <option value="active">Active</option>
+
+                        <option value="inactive"
+                            {% if request.form.get('status') == 'inactive' %}selected{% endif %}>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="search-btn">
+                        Save Meter
+                    </button>
+
+                    <a href="/meters" class="clear-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+

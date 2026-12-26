@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GridWatch Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>&#9889; GridWatch</h2>
+        <p>Smart Energy System</p>
+
+        <nav>
+            <a href="/" class="active">Dashboard</a>
+            <a href="/households">Households</a>
+            <a href="/meters">Meters</a>
+            <a href="/readings">Readings</a>
+            <span>Tariffs</span>
+            <span>Bills</span>
+            <span>AI Assistant</span>
+        </nav>
+
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Dashboard</h1>
+                <p>Smart meter and electricity billing overview</p>
+            </div>
+
+            <a href="/" class="refresh-btn">Refresh</a>
+        </header>
+
+        <!-- Statistics Cards -->
+        <section class="cards">
+
+            <div class="card">
+                <h3>Total Households</h3>
+                <h2>{{ data.total_households }}</h2>
+                <p>Registered customers</p>
+            </div>
+
+            <div class="card">
+                <h3>Active Meters</h3>
+                <h2>{{ data.active_meters }}</h2>
+                <p>{{ data.total_meters }} total meters</p>
+            </div>
+
+            <div class="card">
+                <h3>Energy Consumption</h3>
+                <h2>{{ data.total_consumption }}</h2>
+                <p>kWh consumed</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Billing</h3>
+                <h2>&pound;{{ "%.2f"|format(data.total_billing) }}</h2>
+                <p>{{ data.unpaid_bills }} unpaid bills</p>
+            </div>
+
+        </section>
+
+        <!-- Charts -->
+        <section class="charts">
+
+            <div class="chart-box">
+                <h3>Energy Consumption by Meter</h3>
+
+                <div class="chart-container">
+                    <canvas id="energyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <h3>Payment Status</h3>
+
+                <div class="chart-container">
+                    <canvas id="paymentChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Recent Bills -->
+        <section class="table-box">
+
+            <h3>Recent Bills</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Meter</th>
+                        <th>Plan</th>
+                        <th>Consumption (kWh)</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td>{{ bill.contact_name }}</td>
+                        <td>{{ bill.serial_number }}</td>
+                        <td>{{ bill.plan_name }}</td>
+                        <td>{{ "%.3f"|format(bill.total_kwh) }}</td>
+                        <td>&pound;{{ "%.2f"|format(bill.total_amount) }}</td>
+                        <td>
+                            <span class="status {{ bill.status }}">
+                                {{ bill.status|capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No bills available</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+    <!-- Database values for charts -->
+    <script>
+        const meterLabels =
+            {{ meters|map(attribute='serial_number')|list|tojson }};
+
+        const energyValues =
+            {{ meters|map(attribute='consumption')|map('float')|list|tojson }};
+
+        const paidBills =
+            {{ data.total_bills - data.unpaid_bills }};
+
+        const unpaidBills =
+            {{ data.unpaid_bills }};
+    </script>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}">
+    </script>
+
+</body>
+</html>
+
+
+

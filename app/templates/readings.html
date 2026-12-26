@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GridWatch - Readings</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>&#9889; GridWatch</h2>
+        <p>Smart Energy System</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/households">Households</a>
+            <a href="/meters">Meters</a>
+            <a href="/readings" class="active">Readings</a>
+            <span>Tariffs</span>
+            <span>Bills</span>
+            <span>AI Assistant</span>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Electricity Readings</h1>
+                <p>Monitor electricity consumption every 30 minutes</p>
+            </div>
+                    <a href="/readings/add" class="refresh-btn">
+                + Add Reading
+            </a>
+        </header>
+
+        <!-- Statistics -->
+
+        <section class="cards meter-cards">
+
+            <div class="card">
+                <h3>Total Readings</h3>
+                <h2>{{ total_readings }}</h2>
+                <p>Recorded measurements</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Consumption</h3>
+                <h2>{{ "%.3f"|format(total_consumption) }}</h2>
+                <p>kWh consumed</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Consumption</h3>
+                <h2>{{ "%.3f"|format(average_consumption) }}</h2>
+                <p>kWh per reading</p>
+            </div>
+
+        </section>
+
+        <!-- Readings Table -->
+
+        <section class="table-box">
+
+            <h3>Reading History</h3>
+{% if request.args.get('message') == 'updated' %}
+    <div class="success-message">
+        Reading updated successfully.
+    </div>
+
+{% elif request.args.get('message') == 'deleted' %}
+    <div class="success-message">
+        Reading deleted successfully.
+    </div>
+
+{% elif request.args.get('message') == 'locked' %}
+    <div class="error-message">
+        This reading is locked because it has already been billed.
+    </div>
+
+{% elif request.args.get('message') == 'invalid' %}
+    <div class="error-message">
+        Invalid electricity consumption value.
+    </div>
+
+{% elif request.args.get('message') == 'error' %}
+    <div class="error-message">
+        Unable to save changes.
+    </div>
+{% endif %}
+
+
+{% if request.args.get('message') == 'added' %}
+
+    <div class="success-message">
+        Electricity reading added successfully.
+    </div>
+
+{% endif %}
+
+            <form method="GET"
+                  action="/readings"
+                  class="search-form">
+
+                <input type="search"
+                       name="search"
+                       placeholder="Search by meter or customer"
+                       value="{{ search }}"
+                       aria-label="Search readings">
+
+                <input type="date"
+                       name="date"
+                       value="{{ selected_date }}"
+                       aria-label="Reading date in UTC">
+
+                <button type="submit" class="search-btn">
+                    Search
+                </button>
+
+                <a href="/readings" class="clear-btn">
+                    Clear
+                </a>
+
+            </form>
+
+            <p class="result-count">
+                {{ total_readings }} readings found
+            </p>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Reading ID</th>
+                        <th>Meter</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Consumption (kWh)</th><th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for reading in readings %}
+
+                    <tr>
+                        <td>#{{ reading.reading_id }}</td>
+
+                        <td>
+                            <strong>{{ reading.serial_number }}</strong>
+                        </td>
+
+                        <td>{{ reading.contact_name }}</td>
+
+                        <td>
+                            {{ reading.start_time.strftime('%Y-%m-%d') }}
+                        </td>
+
+                        <td>
+                            {{ reading.start_time.strftime('%I:%M %p') }}
+                        </td>
+
+                        <td>
+                            <span class="energy-value">
+                                {{ "%.3f"|format(reading.energy_kwh) }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if reading.billed %}
+
+                                <span class="locked-badge">
+                                    &#128274; Locked
+                                </span>
+
+                            {% else %}
+
+                                <form method="POST"
+                                      action="/readings/edit/{{ reading.reading_id }}"
+                                      style="display:inline-block;"
+                                      onsubmit="return editEnergy(this);">
+
+                                    <input type="hidden" name="energy_kwh"
+                                           value="{{ reading.energy_kwh }}">
+
+                                    <button type="submit"
+                                            class="edit-btn"
+                                            style="border:none;cursor:pointer;">
+                                        Edit
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="/readings/delete/{{ reading.reading_id }}"
+                                      style="display:inline-block;"
+                                      onsubmit="return confirm('Delete this reading permanently?');">
+
+                                    <button type="submit" class="delete-btn">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            No readings found
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <!-- Pagination -->
+
+            <div class="pagination">
+
+                {% if page > 1 %}
+
+                <a class="page-btn"
+                   href="{{ url_for('readings.readings',
+                   page=page-1,
+                   search=search,
+                   date=selected_date) }}">
+
+                    &larr; Previous
+
+                </a>
+
+                {% endif %}
+
+                <span>
+                    Page {{ page }} of {{ total_pages }}
+                </span>
+
+                {% if page < total_pages %}
+
+                <a class="page-btn"
+                   href="{{ url_for('readings.readings',
+                   page=page+1,
+                   search=search,
+                   date=selected_date) }}">
+
+                    Next &rarr;
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+<script>
+function editEnergy(form) {
+
+    const field = form.elements.energy_kwh;
+
+    const value = prompt(
+        "Enter new consumption in kWh:",
+        field.value
+    );
+
+    if (value === null) {
+        return false;
+    }
+
+    if (value.trim() === "" ||
+        !Number.isFinite(Number(value)) ||
+        Number(value) < 0) {
+
+        alert("Please enter a valid positive value or zero.");
+        return false;
+    }
+
+    field.value = value.trim();
+
+    return true;
+}
+</script>
+</body>
+</html>
+

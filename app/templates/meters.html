@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GridWatch - Meters</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>&#9889; GridWatch</h2>
+        <p>Smart Energy System</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/households">Households</a>
+            <a href="/meters" class="active">Meters</a>
+            <a href="/readings">Readings</a>
+            <span>Tariffs</span>
+            <span>Bills</span>
+            <span>AI Assistant</span>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        
+        <header>
+            <div>
+                <h1>Meter Management</h1>
+                <p>Monitor and manage electricity meters</p>
+            </div>
+
+            <a href="/meters/add" class="refresh-btn">
+                + Add Meter
+            </a>
+        </header>
+
+
+        <!-- Statistics -->
+
+        <section class="cards meter-cards">
+
+            <div class="card">
+                <h3>Total Meters</h3>
+                <h2>{{ total_meters }}</h2>
+                <p>Registered electricity meters</p>
+            </div>
+
+            <div class="card">
+                <h3>Active Meters</h3>
+                <h2>{{ active_meters }}</h2>
+                <p>Currently operating</p>
+            </div>
+
+            <div class="card">
+                <h3>Inactive Meters</h3>
+                <h2>{{ inactive_meters }}</h2>
+                <p>Currently disabled</p>
+            </div>
+
+        </section>
+
+        <!-- Meter Directory -->
+
+        <section class="table-box">
+
+            <h3>Meter Directory</h3>
+
+{% if request.args.get('message') == 'deleted' %}
+
+    <div class="success-message">
+        Meter deleted successfully.
+    </div>
+
+{% elif request.args.get('message') == 'protected' %}
+
+    <div class="error-message">
+        Cannot delete this meter because it has existing
+        electricity readings or bills.
+    </div>
+
+{% elif request.args.get('message') == 'error' %}
+
+    <div class="error-message">
+        Unable to delete this meter.
+    </div>
+
+{% endif %}
+
+            <form method="GET" action="/meters"
+                  class="search-form">
+
+                <input type="search"
+                       name="search"
+                       placeholder="Search by meter, customer, address or plan"
+                       value="{{ search }}"
+                       aria-label="Search meters">
+
+                <button type="submit" class="search-btn">
+                    Search
+                </button>
+
+                <a href="/meters" class="clear-btn">
+                    Clear
+                </a>
+
+            </form>
+
+            <p class="result-count">
+                {{ meters|length }} meter{{ "s" if meters|length != 1 else "" }} found
+            </p>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Meter ID</th>
+                        <th>Serial Number</th>
+                        <th>Customer</th>
+                        <th>Address</th>
+                        <th>Tariff Plan</th>
+                        <th>Installation Date</th>
+                        <th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for meter in meters %}
+
+                    <tr>
+                        <td>#{{ meter.meter_id }}</td>
+
+                        <td>
+                            <strong>{{ meter.serial_number }}</strong>
+                        </td>
+
+                        <td>{{ meter.contact_name }}</td>
+
+                        <td>{{ meter.address }}</td>
+
+                        <td>{{ meter.plan_name }}</td>
+
+                        <td>{{ meter.installed_on }}</td>
+
+                        <td>
+                            <span class="status meter-{{ meter.status }}">
+                                {{ meter.status|capitalize }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="/meters/edit/{{ meter.meter_id }}"
+                               class="edit-btn">
+                                Edit
+                            </a>
+<form method="POST"
+      action="/meters/delete/{{ meter.meter_id }}"
+      style="display:inline-block;"
+      onsubmit="return confirm('Are you sure you want to delete this meter?');">
+
+    <button type="submit" class="delete-btn">
+        Delete
+    </button>
+
+</form>
+
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty-message">
+                            No meters found
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+
+
+
+

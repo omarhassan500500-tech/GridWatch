@@ -1,0 +1,24 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/
+
+# Private configuration
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local files
+instance/
+*.bak
+*.log
+.vscode/
+.idea/

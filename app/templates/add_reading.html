@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Reading - GridWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <h2>&#9889; GridWatch</h2>
+        <p>Smart Energy System</p>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/households">Households</a>
+            <a href="/meters">Meters</a>
+            <a href="/readings" class="active">Readings</a>
+            <span>Tariffs</span>
+            <span>Bills</span>
+            <span>AI Assistant</span>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <div>
+                <h1>Add Reading</h1>
+                <p>Record electricity consumption</p>
+            </div>
+
+            <a href="/readings" class="clear-btn">Back</a>
+        </header>
+
+        <section class="form-box">
+
+            <h3>Reading Information</h3>
+
+            {% if error %}
+                <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <div class="form-group">
+
+                    <label for="meter">Electricity Meter *</label>
+
+                    <select id="meter" name="meter_id" required>
+
+                        <option value="">Select Meter</option>
+
+                        {% for meter in meters %}
+
+                        <option value="{{ meter.meter_id }}"
+                            {% if request.form.get('meter_id') == meter.meter_id|string %}selected{% endif %}>
+
+                            {{ meter.serial_number }} -
+                            {{ meter.contact_name }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="date">Reading Date *</label>
+
+                    <input type="date"
+                           id="date"
+                           name="reading_date"
+                           value="{{ request.form.get('reading_date', '') }}"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="time">Reading Start Time (UTC) *</label>
+
+                    <select id="time" name="reading_time" required>
+
+                        <option value="">Select Time</option>
+
+                        {% for hour in range(24) %}
+                            {% for minute in [0, 30] %}
+
+                                {% set value = "%02d:%02d"|format(hour, minute) %}
+
+                                <option value="{{ value }}"
+                                    {% if request.form.get('reading_time') == value %}selected{% endif %}>
+
+                                    {{ value }}
+
+                                </option>
+
+                            {% endfor %}
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="energy">Consumption (kWh) *</label>
+
+                    <input type="number"
+                           id="energy"
+                           name="energy_kwh"
+                           min="0"
+                           max="9999999.9999999"
+                           step="0.0000001"
+                           placeholder="Example: 1.500"
+                           value="{{ request.form.get('energy_kwh', '') }}"
+                           required>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="search-btn">
+                        Save Reading
+                    </button>
+
+                    <a href="/readings" class="clear-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
