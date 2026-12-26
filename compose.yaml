@@ -19,6 +19,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      GRIDWATCH_EXPORT_DIGEST: "${GRIDWATCH_EXPORT_DIGEST:-}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
     volumes:
       - monitor_logs:/srv/gridwatch/logs
