@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Bill - GridWatch</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <h2>&#9889; GridWatch</h2>
+    <p>Smart Energy System</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/households">Households</a>
+        <a href="/meters">Meters</a>
+        <a href="/readings">Readings</a>
+        <a href="/tariffs">Tariffs</a>
+        <a href="/bills" class="active">Bills</a>
+        <span>AI Assistant</span>
+    </nav>
+
+</aside>
+
+<main class="main-content">
+
+<header>
+    <div>
+        <h1>Generate Bill</h1>
+        <p>Calculate electricity consumption and charges</p>
+    </div>
+
+    <a href="/bills" class="clear-btn">Back</a>
+</header>
+
+<section class="form-box">
+
+<h3>Billing Information</h3>
+
+{% if error %}
+<div class="error-message">{{ error }}</div>
+{% endif %}
+
+{% if not preview %}
+
+<form method="POST">
+
+    <div class="form-group">
+
+        <label>Electricity Meter *</label>
+
+        <select name="meter_id" required>
+
+            <option value="">Select Meter</option>
+
+            {% for meter, customer, plan in meters %}
+
+            <option value="{{ meter.meter_id }}"
+            {% if request.form.get('meter_id') == meter.meter_id|string %}
+            selected
+            {% endif %}>
+                {{ meter.serial_number }} - {{ customer }} - {{ plan }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+    <div class="form-group">
+
+        <label>Billing Start (UTC) *</label>
+
+        <input type="datetime-local"
+               name="start"
+               step="1800"
+               value="{{ request.form.get('start', '') }}"
+               required>
+
+    </div>
+
+    <div class="form-group">
+
+        <label>Billing End (UTC) *</label>
+
+        <input type="datetime-local"
+               name="end"
+               step="1800"
+               value="{{ request.form.get('end', '') }}"
+               required>
+
+    </div>
+
+    <p style="color:#64748b;margin-bottom:25px;">
+        Each reading represents 30 minutes.
+        The end time is excluded from the billing period.
+    </p>
+
+    <div class="form-actions">
+
+        <button class="search-btn"
+                name="action"
+                value="preview">
+            Preview Bill
+        </button>
+
+        <a href="/bills" class="clear-btn">Cancel</a>
+
+    </div>
+
+</form>
+
+{% else %}
+
+<div style="background:#f0fdfa;
+            padding:25px;
+            border-radius:15px;
+            line-height:2.5;">
+
+    <h3>Bill Preview</h3>
+
+    <p>Meter: <strong>{{ preview.serial }}</strong></p>
+
+    <p>Start: {{ preview.start }}</p>
+
+    <p>End: {{ preview.end }}</p>
+
+    <p>Total readings: {{ preview.count }}</p>
+
+    <p>
+        Consumption:
+        <strong>{{ "%.3f"|format(preview.kwh) }} kWh</strong>
+    </p>
+
+    <p>Payment due: {{ preview.due }}</p>
+
+    <h2 style="color:#0d9488;">
+        Total: &pound;{{ "%.2f"|format(preview.amount) }}
+    </h2>
+
+</div>
+
+<form method="POST" style="margin-top:25px;">
+
+    <input type="hidden"
+           name="meter_id"
+           value="{{ preview.meter_id }}">
+
+    <input type="hidden"
+           name="start"
+           value="{{ request.form.get('start') }}">
+
+    <input type="hidden"
+           name="end"
+           value="{{ request.form.get('end') }}">
+
+    <button class="search-btn"
+            name="action"
+            value="confirm">
+        Confirm and Generate
+    </button>
+
+    <a href="/bills/generate" class="clear-btn">
+        Cancel
+    </a>
+
+</form>
+
+{% endif %}
+
+</section>
+
+</main>
+</body>
+</html>
