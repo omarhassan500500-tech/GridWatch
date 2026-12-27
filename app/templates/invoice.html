@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GridWatch Invoice #{{ bill.bill_id }}</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    margin: 0;
+    padding: 30px;
+}
+
+.invoice {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 45px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px #0000000d;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #0d9488;
+    padding-bottom: 22px;
+}
+
+h1 {
+    color: #0d9488;
+}
+
+p {
+    color: #475569;
+}
+
+.details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 30px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+td, th {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+}
+
+.total {
+    background: #f0fdfa;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 12px;
+    color: #0d9488;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+button, a {
+    background: #0d9488;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.print {
+    background: #2563eb;
+}
+
+.back {
+    background: #475569;
+}
+
+@media print {
+
+    .actions {
+        display: none;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .invoice {
+        box-shadow: none;
+        padding: 10px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="invoice">
+
+    <div class="top">
+
+        <div>
+            <h1>&#9889; GridWatch</h1>
+            <p>Smart Energy System</p>
+        </div>
+
+        <div>
+
+            <h2>INVOICE #{{ bill.bill_id }}</h2>
+
+            {% if bill.status == "paid" %}
+
+            <strong style="color:#16a34a;">PAID</strong>
+
+            {% elif bill.due_on < today %}
+
+            <strong style="color:#dc2626;">OVERDUE</strong>
+
+            {% else %}
+
+            <strong style="color:#d97706;">UNPAID</strong>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="details">
+
+        <div>
+            <h3>Bill To</h3>
+            <strong>{{ customer.contact_name }}</strong>
+            <p>{{ customer.address }}</p>
+            <p>{{ customer.email or '' }}</p>
+            <p>{{ customer.phone or '' }}</p>
+        </div>
+
+        <div>
+            <p>Issued: {{ bill.issued_on }}</p>
+            <p>Due: {{ bill.due_on }}</p>
+            <p>Meter: {{ meter.serial_number }}</p>
+            <p>Plan: {{ tariff.plan_name }}</p>
+        </div>
+
+    </div>
+
+    <h3>Billing Period</h3>
+
+    <p>
+        {{ bill.period_start.strftime('%Y-%m-%d %H:%M %Z') }}
+        to
+        {{ bill.period_end.strftime('%Y-%m-%d %H:%M %Z') }}
+    </p>
+
+    <table>
+
+        <tr>
+            <th>Description</th>
+            <th>Consumption</th>
+            <th>Amount</th>
+        </tr>
+
+        <tr>
+            <td>Electricity usage</td>
+
+            <td>
+                {{ "%.3f"|format(bill.total_kwh) }} kWh
+            </td>
+
+            <td>
+                &pound;{{ "%.2f"|format(bill.total_amount) }}
+            </td>
+        </tr>
+
+    </table>
+
+    <div class="total">
+
+        <h2>
+            Total Amount:
+            &pound;{{ "%.2f"|format(bill.total_amount) }}
+        </h2>
+
+        <p>
+            Outstanding Balance:
+            {% if bill.status == "paid" %}
+                &pound;0.00
+            {% else %}
+                &pound;{{ "%.2f"|format(bill.total_amount) }}
+            {% endif %}
+        </p>
+
+    </div>
+
+    <div class="actions">
+
+        <a href="/bills" class="back">
+            Back to Bills
+        </a>
+
+        <button class="print" onclick="window.print()">
+            Print / Save PDF
+        </button>
+
+        {% if bill.status != "paid" %}
+
+        <form method="POST"
+              action="/bills/pay/{{ bill.bill_id }}"
+              onsubmit="return confirm('Confirm that full payment was received?');">
+
+            <button type="submit">
+                Mark as Paid
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Tariff - GridWatch</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <h2>&#9889; GridWatch</h2>
+    <p>Smart Energy System</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/households">Households</a>
+        <a href="/meters">Meters</a>
+        <a href="/readings">Readings</a>
+        <a href="/tariffs" class="active">Tariffs</a>
+        <a href="/bills">Bills</a>
+        <a href="/reports">Reports</a>
+        <a href="/ai-assistant">AI Assistant</a>
+    </nav>
+
+</aside>
+
+<main class="main-content">
+
+    <header>
+        <div>
+            <h1>Edit Tariff</h1>
+            <p>Update electricity plan information</p>
+        </div>
+
+        <a href="/tariffs" class="clear-btn">Back</a>
+    </header>
+
+    <section class="form-box">
+
+        <h3>Tariff Information</h3>
+
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="plan_name">Plan Name *</label>
+
+                <input type="text"
+                       id="plan_name"
+                       name="plan_name"
+                       placeholder="Example: Residential Plan"
+                       value="{{ request.form.get('plan_name', tariff.plan_name) }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="type">Plan Type *</label>
+
+                <select id="type" name="type" required>
+
+                    <option value="">Select Plan Type</option>
+
+                    <option value="Std"
+                    {% if request.form.get('type', tariff.type) == 'Std' %}
+                    selected
+                    {% endif %}>
+                        Standard
+                    </option>
+
+                    <option value="ToU"
+                    {% if request.form.get('type', tariff.type) == 'ToU' %}
+                    selected
+                    {% endif %}>
+                        Time of Use
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price per kWh (&pound;) *</label>
+
+                <input type="number"
+                       id="price"
+                       name="price"
+                       min="0"
+                       max="999999.999999"
+                       step="0.000001"
+                       placeholder="Example: 0.300000"
+                       value="{{ request.form.get('price', rate.price_per_kwh) }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="starts_at">Start Date and Time (UTC) *</label>
+
+                <input type="datetime-local"
+                       id="starts_at"
+                       name="starts_at"
+                       step="1800"
+                       value="{{ request.form.get('starts_at', rate.starts_at.astimezone(utc).strftime('%Y-%m-%dT%H:%M')) }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label for="ends_at">End Date and Time (UTC)</label>
+
+                <input type="datetime-local"
+                       id="ends_at"
+                       name="ends_at"
+                       step="1800"
+                       value="{{ request.form.get('ends_at', rate.ends_at.astimezone(utc).strftime('%Y-%m-%dT%H:%M') if rate.ends_at else '') }}">
+
+                <small>Leave empty for an ongoing rate.</small>
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit" class="search-btn">
+                    Save Changes
+                </button>
+
+                <a href="/tariffs" class="clear-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+

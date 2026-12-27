@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Rate - GridWatch</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <h2>&#9889; GridWatch</h2>
+    <p>Smart Energy System</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/households">Households</a>
+        <a href="/meters">Meters</a>
+        <a href="/readings">Readings</a>
+        <a href="/tariffs" class="active">Tariffs</a>
+        <a href="/bills">Bills</a>
+        <a href="/reports">Reports</a>
+        <a href="/ai-assistant">AI Assistant</a>
+    </nav>
+
+</aside>
+
+<main class="main-content">
+
+    <header>
+
+        <div>
+            <h1>Add Electricity Rate</h1>
+            <p>Set a new electricity price for an existing plan</p>
+        </div>
+
+        <a href="/tariffs" class="clear-btn">
+            Back
+        </a>
+
+    </header>
+
+    <section class="form-box">
+
+        <h3>Rate Information</h3>
+
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <div class="form-group">
+
+                <label for="tariff_id">
+                    Tariff Plan *
+                </label>
+
+                <select name="tariff_id"
+                        id="tariff_id"
+                        required>
+
+                    <option value="">
+                        Select Tariff Plan
+                    </option>
+
+                    {% for tariff in tariffs %}
+
+                    <option value="{{ tariff.tariff_id }}"
+                        {% if request.form.get('tariff_id')
+                              == tariff.tariff_id|string %}
+                        selected
+                        {% endif %}>
+
+                        {{ tariff.plan_name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="price">
+                    Price per kWh (&pound;) *
+                </label>
+
+                <input type="number"
+                       name="price"
+                       id="price"
+                       min="0"
+                       max="999999.999999"
+                       step="0.000001"
+                       placeholder="Example: 0.350000"
+                       value="{{ request.form.get('price', '') }}"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="starts_at">
+                    Start Date and Time (UTC) *
+                </label>
+
+                <input type="datetime-local"
+                       name="starts_at"
+                       id="starts_at"
+                       step="1800"
+                       value="{{ request.form.get('starts_at', '') }}"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="ends_at">
+                    End Date and Time (UTC)
+                </label>
+
+                <input type="datetime-local"
+                       name="ends_at"
+                       id="ends_at"
+                       step="1800"
+                       value="{{ request.form.get('ends_at', '') }}">
+
+                <small>
+                    Leave empty for an ongoing rate.
+                </small>
+
+            </div>
+
+            <div style="background:#eff6ff;
+                        padding:18px;
+                        border-radius:12px;
+                        margin-bottom:25px;
+                        color:#1e40af;">
+
+                <label style="display:flex;
+                              align-items:center;
+                              gap:12px;
+                              cursor:pointer;">
+
+                    <input type="checkbox"
+                           name="replace_rate"
+                           value="yes"
+                           style="width:18px;height:18px;">
+
+                    Replace the ongoing rate when the new
+                    future price starts.
+
+                </label>
+
+                <p style="font-size:13px;
+                          margin-top:10px;">
+
+                    The previous price will remain available
+                    for historical billing. Use this option
+                    only for a future ongoing replacement.
+
+                </p>
+
+            </div>
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="search-btn">
+
+                    Save Rate
+
+                </button>
+
+                <a href="/tariffs" class="clear-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+

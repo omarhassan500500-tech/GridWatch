@@ -1,0 +1,319 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GridWatch - Tariffs</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <h2>&#9889; GridWatch</h2>
+    <p>Smart Energy System</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/households">Households</a>
+        <a href="/meters">Meters</a>
+        <a href="/readings">Readings</a>
+        <a href="/tariffs" class="active">Tariffs</a>
+        <a href="/bills">Bills</a>
+        <a href="/reports">Reports</a>
+        <a href="/ai-assistant">AI Assistant</a>
+    </nav>
+
+</aside>
+
+<main class="main-content">
+
+    <header>
+
+        <div>
+            <h1>Tariff Management</h1>
+            <p>Manage electricity plans and pricing rates</p>
+        </div>
+
+    
+        <a href="/tariffs/add" class="refresh-btn">
+            + Add Tariff
+        </a>
+    
+        <a href="/tariffs/rates/add"
+           class="refresh-btn"
+           style="background:#2563eb;">
+            + Add Rate
+        </a>
+
+    </header>
+
+
+
+    <section class="cards meter-cards">
+
+        <div class="card" style="border-top:4px solid #3b82f6;">
+            <h3>Total Tariffs</h3>
+            <h2>{{ total_tariffs }}</h2>
+            <p>Registered electricity plans</p>
+        </div>
+
+        <div class="card" style="border-top:4px solid #10b981;">
+            <h3>Standard Plans</h3>
+            <h2>{{ standard_tariffs }}</h2>
+            <p>Standard electricity pricing</p>
+        </div>
+
+        <div class="card" style="border-top:4px solid #8b5cf6;">
+            <h3>Time of Use Plans</h3>
+            <h2>{{ tou_tariffs }}</h2>
+            <p>Time-based electricity pricing</p>
+        </div>
+
+    </section>
+
+    <section class="table-box">
+
+        
+        
+
+<h3>Tariff Directory</h3>
+
+{% if request.args.get('message') == 'rate_added' %}
+
+    <div class="success-message">
+        Electricity rate added successfully.
+    </div>
+
+{% endif %}
+
+
+{% if request.args.get('message') == 'updated' %}
+    <div class="success-message">
+        Tariff updated successfully.
+    </div>
+
+{% elif request.args.get('message') == 'deleted' %}
+    <div class="success-message">
+        Tariff deleted successfully.
+    </div>
+
+{% elif request.args.get('message') == 'locked' %}
+    <div class="error-message">
+        This tariff is linked to existing meters or bills.
+        It cannot be edited or deleted.
+    </div>
+{% endif %}
+
+
+        {% if request.args.get('message') == 'added' %}
+        <div class="success-message">
+            Tariff added successfully.
+        </div>
+        {% endif %}
+
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by plan name or type"
+                value="{{ search }}"
+            >
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            <a href="/tariffs" class="clear-btn">
+                Clear
+            </a>
+
+        </form>
+
+        <p class="result-count">
+            {{ tariffs|length }} tariff plans found
+        </p>
+
+        <div style="overflow-x:auto;">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Plan ID</th>
+                        <th>Plan Name</th>
+                        <th>Type</th>
+                        <th>Price / kWh</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Rate Status</th>
+<th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for tariff in tariffs %}
+
+                    {% set rates = rates_by_tariff.get(
+                        tariff.tariff_id, []
+                    ) %}
+
+                    {% for rate in rates %}
+
+                    <tr>
+
+                        <td>#{{ tariff.tariff_id }}</td>
+
+                        <td>
+                            <strong>{{ tariff.plan_name }}</strong>
+                        </td>
+
+                        <td>
+
+                            {% if tariff.type == "Std" %}
+
+                                <span class="tariff-standard">
+                                    Standard
+                                </span>
+
+                            {% else %}
+
+                                <span class="tariff-tou">
+                                    Time of Use
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            <strong>
+                                &pound;{{ "%.6f"|format(rate.price_per_kwh) }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ rate.starts_at.strftime("%Y-%m-%d") }}
+                            <br>
+                            <small>
+                                {{ rate.starts_at.strftime("%H:%M %Z") }}
+                            </small>
+                        </td>
+
+                        <td>
+
+                            {% if rate.ends_at %}
+
+                                {{ rate.ends_at.strftime("%Y-%m-%d") }}
+                                <br>
+                                <small>
+                                    {{ rate.ends_at.strftime("%H:%M %Z") }}
+                                </small>
+
+                            {% else %}
+
+                                Ongoing
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if rate.starts_at > now %}
+
+                                <span class="tariff-upcoming">
+                                    Upcoming
+                                </span>
+
+                            {% elif rate.ends_at and rate.ends_at <= now %}
+
+                                <span class="tariff-expired">
+                                    Expired
+                                </span>
+
+                            {% else %}
+
+                                <span class="tariff-active">
+                                    Active
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    
+<td style="white-space: nowrap;">
+
+    {% if tariff.tariff_id in locked_tariffs %}
+
+        <span class="locked-badge">
+            &#128274; Locked
+        </span>
+
+    {% else %}
+
+        <a href="/tariffs/edit/{{ tariff.tariff_id }}/{{ rate.rate_id }}"
+           class="edit-btn">
+            Edit
+        </a>
+
+        {% if loop.first %}
+
+        <form method="POST"
+              action="/tariffs/delete/{{ tariff.tariff_id }}"
+              style="display:inline;"
+              onsubmit="return confirm('Delete this entire tariff plan and all its rates?');">
+
+            <button type="submit" class="delete-btn">
+                Delete
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    {% endif %}
+
+</td>
+</tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td>#{{ tariff.tariff_id }}</td>
+                        <td>{{ tariff.plan_name }}</td>
+                        <td>{{ tariff.type }}</td>
+                        <td colspan="5">No rates configured</td>
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="8">No tariff plans found.</td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
+

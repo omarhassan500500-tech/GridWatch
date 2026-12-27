@@ -22,3 +22,14 @@ instance/
 *.log
 .vscode/
 .idea/
+
+# Local files and secrets
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.bak
+ai_setup.txt
+.pytest_cache/
