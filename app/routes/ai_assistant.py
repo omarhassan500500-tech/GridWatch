@@ -28,8 +28,27 @@ Do not recommend unsafe water heater temperatures.
 @ai_bp.route("/ai-assistant", methods=["GET", "POST"])
 def assistant():
 
+    # Local Docker browser access. Keep internal loopback access for local tests.
     if request.remote_addr not in ("127.0.0.1", "::1"):
-        abort(403)
+        import hashlib
+        import hmac
+        from flask import Response
+
+        from os import getenv
+        digest = getenv("GRIDWATCH_AI_DIGEST", "")
+        host = request.host.lower()
+        if not digest or host not in ("localhost:5050", "127.0.0.1:5050"):
+            abort(403)
+        if request.method == "POST" and request.headers.get("Origin") != "http://" + host:
+            abort(403)
+        auth = request.authorization
+        if not (auth and auth.type == "basic" and auth.username == "gridwatch"
+                and hmac.compare_digest(
+                    hashlib.sha256((auth.password or "").encode()).hexdigest(), digest)):
+            return Response("AI login required", status=401, headers={
+                "WWW-Authenticate": 'Basic realm="GridWatch AI"',
+                "Cache-Control": "no-store",
+            })
 
     bills = Bill.query.order_by(Bill.bill_id.desc()).all()
     answer = None

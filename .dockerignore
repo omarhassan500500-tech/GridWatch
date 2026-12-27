@@ -15,3 +15,5 @@
 **/*.key
 **/*.log
 **/*.sqlite*
+
+!tests/test_security.py

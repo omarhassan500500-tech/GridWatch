@@ -118,8 +118,24 @@ EXPORT_TABLES = {
 @reports_bp.route("/reports/export/<table>/<file_type>")
 def export_table(table, file_type):
 
+    # Local Docker publishes this app on 127.0.0.1:5050 only.
+    # Flask can see the Docker bridge instead of the Windows loopback address.
     if request.remote_addr not in ("127.0.0.1", "::1"):
-        abort(403)
+        import hashlib
+        import hmac
+        import os
+
+        expected = os.environ.get("GRIDWATCH_EXPORT_DIGEST", "")
+        if not expected or request.host.lower() not in ("localhost:5050", "127.0.0.1:5050"):
+            abort(403)
+        auth = request.authorization
+        if not (auth and auth.type == "basic" and auth.username == "gridwatch"
+                and hmac.compare_digest(
+                    hashlib.sha256((auth.password or "").encode()).hexdigest(), expected)):
+            return Response("Local export login required", status=401, headers={
+                "WWW-Authenticate": 'Basic realm="GridWatch exports"',
+                "Cache-Control": "no-store",
+            })
 
     if table not in EXPORT_TABLES:
         abort(404)

@@ -1,4 +1,4 @@
-name: gridwatch-step21
+﻿name: gridwatch-step21
 services:
   db:
     image: postgres:16
@@ -19,14 +19,21 @@ services:
       db:
         condition: service_healthy
     environment:
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GRIDWATCH_AI_DIGEST: "${GRIDWATCH_AI_DIGEST:-}"
+      GRIDWATCH_EXPORT_DIGEST: "${GRIDWATCH_EXPORT_DIGEST:-}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    volumes:
+      - monitor_logs:/srv/gridwatch/logs
     ports:
       - "127.0.0.1:5050:5000"
     command: ["sh", "-ec", "python -m flask --app app db upgrade && exec python -m flask --app app run --host=0.0.0.0"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/reports', timeout=5).close()"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/health', timeout=5).close()"]
       interval: 5s
       timeout: 8s
       retries: 15
 volumes:
+  monitor_logs:
   step21_data:
+
