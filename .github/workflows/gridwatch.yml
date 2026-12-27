@@ -1,0 +1,58 @@
+name: GridWatch CI and Delivery
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Create temporary database password
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+
+      - name: Build and migrate
+        run: docker compose up -d --build --wait --wait-timeout 120
+
+      - name: Run application and security tests
+        run: docker compose exec -T web python -m pytest -q -p no:cacheprovider tests/test_gridwatch.py tests/test_security.py
+
+      - name: Package the tested web image
+        if: success() && github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="$(docker compose ps -q web)"
+          test -n "$container"
+          image="$(docker inspect --type container --format '{{.Image}}' "$container")"
+          tag="gridwatch-web:$GITHUB_SHA"
+          docker image tag "$image" "$tag"
+          mkdir -p "$RUNNER_TEMP/gridwatch-delivery"
+          cd "$RUNNER_TEMP/gridwatch-delivery"
+          docker image save "$tag" | gzip -1 > gridwatch-web.tar.gz
+          gzip -t gridwatch-web.tar.gz
+          sha256sum gridwatch-web.tar.gz > SHA256SUMS
+
+      - name: Upload tested web image
+        if: success() && github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: gridwatch-web-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/gridwatch-delivery/gridwatch-web.tar.gz
+            ${{ runner.temp }}/gridwatch-delivery/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Remove runner containers
+        if: always()
+        run: docker compose down

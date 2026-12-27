@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GridWatch - Bills</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <h2>&#9889; GridWatch</h2>
+    <p>Smart Energy System</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/households">Households</a>
+        <a href="/meters">Meters</a>
+        <a href="/readings">Readings</a>
+        <a href="/tariffs">Tariffs</a>
+        <a href="/bills" class="active">Bills</a>
+        <a href="/reports">Reports</a>
+        <a href="/ai-assistant">AI Assistant</a>
+    </nav>
+</aside>
+
+<main class="main-content">
+
+<header>
+
+    <div>
+        <h1>Billing Management</h1>
+        <p>Manage electricity bills and customer payments</p>
+    </div>
+
+    <a href="/bills/generate" class="refresh-btn">
+        + Generate Bill
+    </a>
+
+</header>
+
+<section class="cards"
+style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;">
+
+    <div class="card" style="border-top:4px solid #3b82f6;">
+        <h3>Total Bills</h3>
+        <h2>{{ total_bills }}</h2>
+        <p>Generated invoices</p>
+    </div>
+
+    <div class="card" style="border-top:4px solid #8b5cf6;">
+        <h3>Total Billed</h3>
+        <h2>&pound;{{ "%.2f"|format(total_revenue) }}</h2>
+        <p>Total electricity charges</p>
+    </div>
+
+    <div class="card" style="border-top:4px solid #10b981;">
+        <h3>Collected Revenue</h3>
+        <h2>&pound;{{ "%.2f"|format(paid_amount) }}</h2>
+        <p>Payments received</p>
+    </div>
+
+    <div class="card" style="border-top:4px solid #ef4444;">
+        <h3>Outstanding Balance</h3>
+        <h2>&pound;{{ "%.2f"|format(outstanding) }}</h2>
+        <p>Unpaid electricity bills</p>
+    </div>
+
+</section>
+
+<section class="table-box">
+
+    <h3>Bill Directory</h3>
+
+    <form method="GET" class="search-form">
+
+        <input type="text"
+               name="search"
+               placeholder="Search by meter, customer or plan"
+               value="{{ search }}">
+
+        <select name="status"
+                style="padding:14px;border:1px solid #ddd;border-radius:10px;">
+
+            <option value="">All Bills</option>
+
+            <option value="paid"
+            {% if status == 'paid' %}selected{% endif %}>
+                Paid
+            </option>
+
+            <option value="issued"
+            {% if status == 'issued' %}selected{% endif %}>
+                Unpaid
+            </option>
+
+            <option value="overdue"
+            {% if status == 'overdue' %}selected{% endif %}>
+                Overdue
+            </option>
+
+        </select>
+
+        <button class="search-btn">Search</button>
+        <a href="/bills" class="clear-btn">Clear</a>
+
+    </form>
+
+    <p class="result-count">
+        {{ bills|length }} bills found
+    </p>
+
+    <div style="overflow-x:auto;">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Bill ID</th>
+                <th>Customer</th>
+                <th>Meter</th>
+                <th>Consumption</th>
+                <th>Amount</th>
+                <th>Issued</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for bill, serial, customer, plan in bills %}
+
+        <tr>
+
+            <td>#{{ bill.bill_id }}</td>
+            <td>{{ customer }}</td>
+            <td><strong>{{ serial }}</strong></td>
+
+            <td>
+                {{ "%.3f"|format(bill.total_kwh) }} kWh
+            </td>
+
+            <td>
+                <strong>
+                    &pound;{{ "%.2f"|format(bill.total_amount) }}
+                </strong>
+            </td>
+
+            <td>{{ bill.issued_on }}</td>
+            <td>{{ bill.due_on }}</td>
+
+            <td>
+
+                {% if bill.status == "paid" %}
+
+                    <span class="status paid">Paid</span>
+
+                {% elif bill.due_on < today %}
+
+                    <span style="background:#fee2e2;color:#dc2626;
+                    padding:6px 12px;border-radius:20px;">
+                        Overdue
+                    </span>
+
+                {% else %}
+
+                    <span style="background:#fef3c7;color:#b45309;
+                    padding:6px 12px;border-radius:20px;">
+                        Unpaid
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+                <a class="edit-btn"
+                   href="/bills/{{ bill.bill_id }}">
+                    View
+                </a>
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="9">No bills found.</td>
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    </div>
+
+</section>
+
+</main>
+</body>
+</html>
+

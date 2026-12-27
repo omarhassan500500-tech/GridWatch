@@ -591,3 +591,63 @@ td:first-child {
     font-size: 13px;
     font-weight: 600;
 }
+
+/* Tariff Management */
+
+.tariff-standard,
+.tariff-tou,
+.tariff-active,
+.tariff-expired,
+.tariff-upcoming {
+    display: inline-block;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tariff-standard {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.tariff-tou {
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.tariff-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.tariff-expired {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.tariff-upcoming {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+
+
+.billing-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 1300px) {
+    .billing-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .billing-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

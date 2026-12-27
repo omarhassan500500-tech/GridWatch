@@ -69,9 +69,25 @@ def create_app():
     from app.routes.readings import readings_bp
     app.register_blueprint(readings_bp)
 
+    from app.routes.tariffs import tariffs_bp
+    app.register_blueprint(tariffs_bp)
+
+    from app.routes.bills import bills_bp
+    app.register_blueprint(bills_bp)
+
+    from app.routes.reports import reports_bp
+    app.register_blueprint(reports_bp)
+
+    from app.routes.ai_assistant import ai_bp
+    app.register_blueprint(ai_bp)
+
+    from app.monitoring import init_monitoring
+    init_monitoring(app, db)
     return app
 
 from app import models
+
+
 
 
 
