@@ -1,4 +1,4 @@
-name: gridwatch-step21
+﻿name: gridwatch-step21
 services:
   db:
     image: postgres:16
@@ -19,6 +19,8 @@ services:
       db:
         condition: service_healthy
     environment:
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GRIDWATCH_AI_DIGEST: "${GRIDWATCH_AI_DIGEST:-}"
       GRIDWATCH_EXPORT_DIGEST: "${GRIDWATCH_EXPORT_DIGEST:-}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
     volumes:
@@ -34,3 +36,4 @@ services:
 volumes:
   monitor_logs:
   step21_data:
+
